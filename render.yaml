@@ -1,0 +1,48 @@
+services:
+  - type: web
+    name: stockity-signals
+    env: node
+    region: oregon
+    plan: starter
+    
+    buildCommand: pnpm install && pnpm build
+    startCommand: pnpm start
+    
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: VITE_APP_TITLE
+        value: Stockity Trading Signals
+      - key: DATABASE_URL
+        fromDatabase:
+          name: stockity-db
+          property: connectionString
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_CHANNEL_ID
+        sync: false
+      - key: VITE_APP_ID
+        sync: false
+      - key: OAUTH_SERVER_URL
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: BUILT_IN_FORGE_API_URL
+        sync: false
+      - key: BUILT_IN_FORGE_API_KEY
+        sync: false
+      - key: VITE_FRONTEND_FORGE_API_URL
+        sync: false
+      - key: VITE_FRONTEND_FORGE_API_KEY
+        sync: false
+      - key: OWNER_OPEN_ID
+        sync: false
+      - key: OWNER_NAME
+        sync: false
+
+databases:
+  - name: stockity-db
+    engine: mysql
+    version: "8"
+    plan: starter
+    databaseName: stockity_signals
