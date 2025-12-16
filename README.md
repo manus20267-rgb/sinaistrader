@@ -327,3 +327,223 @@ Para dúvidas ou problemas, abra uma issue no GitHub.
 ---
 
 **Desenvolvido com ❤️ para traders automatizados**
+
+
+## 🚀 Deploy no GitHub e Render
+
+### Passo 1: Preparar o Repositório Local
+
+```bash
+# Inicializar git (se ainda não foi feito)
+cd /home/ubuntu/stockity-signals
+git init
+
+# Adicionar todos os arquivos
+git add .
+
+# Fazer commit inicial
+git commit -m "Initial commit: Stockity Trading Signals system"
+```
+
+### Passo 2: Criar Repositório no GitHub
+
+1. Acesse [github.com](https://github.com) e faça login
+2. Clique em **"New"** (novo repositório)
+3. Preencha os dados:
+   - **Repository name**: `stockity-signals`
+   - **Description**: `Sistema de sinais de trading automatizado com bot Telegram`
+   - **Visibility**: `Public` (para deploy no Render) ou `Private`
+   - Deixe as outras opções padrão
+4. Clique em **"Create repository"**
+
+### Passo 3: Conectar Repositório Local ao GitHub
+
+```bash
+# Adicionar remote (substitua seu-usuario pelo seu usuário GitHub)
+git remote add origin https://github.com/seu-usuario/stockity-signals.git
+
+# Fazer push para main
+git branch -M main
+git push -u origin main
+```
+
+### Passo 4: Criar Arquivo `.env.example`
+
+Crie um arquivo `.env.example` com as variáveis necessárias (sem valores sensíveis):
+
+```bash
+cat > .env.example << 'EOF'
+# Database
+DATABASE_URL=mysql://usuario:senha@host:3306/stockity_signals
+
+# Telegram
+TELEGRAM_BOT_TOKEN=seu_token_aqui
+TELEGRAM_CHANNEL_ID=-1001810340310
+
+# OAuth (Manus)
+VITE_APP_ID=seu_app_id
+OAUTH_SERVER_URL=https://api.manus.im
+JWT_SECRET=seu_secret_aqui
+
+# Environment
+NODE_ENV=production
+VITE_APP_TITLE=Stockity Trading Signals
+EOF
+
+git add .env.example
+git commit -m "Add environment variables example"
+git push
+```
+
+### Passo 5: Criar Arquivo `render.yaml`
+
+Crie o arquivo de configuração para o Render:
+
+```bash
+cat > render.yaml << 'EOF'
+services:
+  - type: web
+    name: stockity-signals
+    env: node
+    region: oregon
+    plan: starter
+    
+    buildCommand: pnpm install && pnpm build
+    startCommand: pnpm start
+    
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: VITE_APP_TITLE
+        value: Stockity Trading Signals
+      - key: DATABASE_URL
+        fromDatabase:
+          name: stockity-db
+          property: connectionString
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_CHANNEL_ID
+        sync: false
+      - key: VITE_APP_ID
+        sync: false
+      - key: OAUTH_SERVER_URL
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+
+databases:
+  - name: stockity-db
+    engine: mysql
+    version: "8"
+    plan: starter
+    databaseName: stockity_signals
+EOF
+
+git add render.yaml
+git commit -m "Add Render deployment configuration"
+git push
+```
+
+### Passo 6: Deploy no Render
+
+1. Acesse [render.com](https://render.com) e faça login (ou crie uma conta)
+2. Clique em **"New +"** e selecione **"Web Service"**
+3. Selecione **"Deploy an existing repository"**
+4. Conecte sua conta GitHub e selecione o repositório `stockity-signals`
+5. Configure:
+   - **Name**: `stockity-signals`
+   - **Environment**: `Node`
+   - **Build Command**: `pnpm install && pnpm build`
+   - **Start Command**: `pnpm start`
+6. Clique em **"Create Web Service"**
+
+### Passo 7: Configurar Variáveis de Ambiente no Render
+
+1. No painel do Render, vá para **"Environment"**
+2. Adicione as seguintes variáveis:
+
+```
+TELEGRAM_BOT_TOKEN=8437652132:AAELo9qiUwQHtHhJozwYxxp4PT0NlKVUKFQ
+TELEGRAM_CHANNEL_ID=-1001810340310
+VITE_APP_ID=seu_app_id
+OAUTH_SERVER_URL=https://api.manus.im
+JWT_SECRET=seu_secret_aqui
+NODE_ENV=production
+```
+
+3. Clique em **"Save"**
+
+### Passo 8: Criar Banco de Dados MySQL no Render
+
+1. No painel do Render, clique em **"New +"** e selecione **"MySQL"**
+2. Configure:
+   - **Name**: `stockity-db`
+   - **Database Name**: `stockity_signals`
+   - **User**: `admin`
+   - **Plan**: Starter (gratuito)
+3. Clique em **"Create Database"**
+4. Copie a **Connection String** e adicione como variável `DATABASE_URL` no seu Web Service
+
+### Passo 9: Executar Migrações
+
+Após o deploy, execute as migrações do banco de dados:
+
+```bash
+# No seu terminal local
+# Conecte ao Render via SSH ou use o painel
+
+# Ou execute via Render Shell:
+pnpm db:push
+```
+
+### Passo 10: Acessar a Aplicação
+
+Após o deploy bem-sucedido, acesse:
+
+```
+https://stockity-signals.onrender.com
+```
+
+## 📝 Atualizações Futuras
+
+Para fazer atualizações:
+
+```bash
+# Faça as alterações no código
+# Commit e push para GitHub
+git add .
+git commit -m "Descrição das alterações"
+git push origin main
+
+# O Render fará deploy automático!
+```
+
+## 🔧 Troubleshooting no Render
+
+### Erro: "Build failed"
+- Verifique se todas as dependências estão no `package.json`
+- Execute `pnpm install` localmente e verifique se funciona
+- Verifique os logs no Render
+
+### Erro: "Database connection failed"
+- Verifique se a `DATABASE_URL` está correta
+- Verifique se o banco de dados foi criado
+- Verifique se as migrações foram executadas
+
+### Erro: "Telegram bot not sending signals"
+- Verifique se `TELEGRAM_BOT_TOKEN` está correto
+- Verifique se `TELEGRAM_CHANNEL_ID` está correto
+- Verifique os logs do servidor
+
+## 📊 Monitorar Deploy
+
+No painel do Render, você pode:
+- Ver logs em tempo real
+- Monitorar performance
+- Gerenciar variáveis de ambiente
+- Reiniciar o serviço
+- Ver status do banco de dados
+
+---
+
+**Seu projeto está pronto para produção!** 🎉
